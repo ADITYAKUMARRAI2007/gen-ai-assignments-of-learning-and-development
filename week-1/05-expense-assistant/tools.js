@@ -1,6 +1,10 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { tool } from "langchain";
 import { z } from "zod";
 import { getTotalExpenses, getCategoryExpenses, getExpenseBreakdown, getBudgetStatus, checkAffordability, addExpense } from "./data.js";
+
+/** Per-request authorization context set by Express (outside the model's control). */
+export const expenseAuthContext = new AsyncLocalStorage();
 
 const run = (name, args, fn) => {
   const out = fn();
@@ -17,7 +21,7 @@ export const totalTool = tool(async () => run("get_total_expenses", {}, () => ({
 export const categoryTool = tool(async ({ category }) => run("get_category_expenses", { category }, () => getCategoryExpenses(category)), {
   name: "get_category_expenses",
   description: "Total spent in ONE category this month (INR), or a not-found result if the category has no records.",
-  schema: z.object({ category: z.string().min(1).describe("Expense category, e.g. food, travel, shopping, entertainment, utilities") }),
+  schema: z.object({ category: z.string().trim().min(1).describe("Expense category, e.g. food, travel, shopping, entertainment, utilities") }),
 });
 
 export const breakdownTool = tool(async () => run("get_expense_breakdown", {}, getExpenseBreakdown), {
@@ -35,24 +39,29 @@ export const budgetTool = tool(async () => run("get_budget_status", {}, getBudge
 export const affordabilityTool = tool(async ({ amount }) => run("check_affordability", { amount }, () => checkAffordability(amount)), {
   name: "check_affordability",
   description: "Check whether spending an additional amount fits in the remaining budget; returns remaining balance after and how much it would exceed by.",
-  schema: z.object({ amount: z.number().positive().describe("Additional amount in INR") }),
+  schema: z.object({ amount: z.number().positive().finite().describe("Additional amount in INR") }),
 });
 
-// Bonus: modifies in-memory data only when the user explicitly authorised it.
+// Bonus: enforces explicit application-level authorization (confirmAddExpense: true in request body).
 export const addExpenseTool = tool(
-  async ({ category, amount, userConfirmed }) =>
-    run("add_expense", { category, amount, userConfirmed }, () =>
-      userConfirmed
-        ? { added: addExpense(category, amount), note: "Stored in memory only; it resets when the server restarts." }
-        : { added: null, note: "Not added: ask the user to explicitly confirm adding this expense first." }
-    ),
+  async ({ category, amount }) => {
+    const authorized = expenseAuthContext.getStore()?.allowAddExpense === true;
+    return run("add_expense", { category, amount, authorized }, () =>
+      authorized
+        ? { added: addExpense(category, amount), authorized: true, note: "Stored in memory only; it resets when the server restarts." }
+        : {
+            added: null,
+            authorized: false,
+            note: "Not added: explicit user authorization is required. Resend the request with confirmAddExpense: true to record this expense.",
+          }
+    );
+  },
   {
     name: "add_expense",
-    description: "Record a NEW expense. Only call with userConfirmed=true when the user has explicitly asked/confirmed to add this exact expense.",
+    description: "Record a NEW expense in memory. Only call when the user explicitly asks to add an expense; application logic enforces authorization.",
     schema: z.object({
-      category: z.string().min(1).describe("Expense category"),
-      amount: z.number().positive().describe("Amount in INR, must be positive"),
-      userConfirmed: z.boolean().describe("True only if the user explicitly authorised adding this expense"),
+      category: z.string().trim().min(1).describe("Expense category"),
+      amount: z.number().positive().finite().describe("Amount in INR, must be positive and finite"),
     }),
   }
 );

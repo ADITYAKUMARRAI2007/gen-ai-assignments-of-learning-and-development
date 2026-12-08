@@ -3,7 +3,7 @@ import { createApp, isNonEmptyString, badRequest, upstreamError, requireEnv, lis
 import { createChatModel } from "../shared/model.js";
 import { getUniversityInformationTool } from "./tools.js";
 
-requireEnv("GEMINI_API_KEY");
+requireEnv(["GEMINI_API_KEY", "GOOGLE_API_KEY"]);
 
 const SYSTEM_PROMPT = `You are a university helpdesk assistant.
 - University topics with recorded policies: attendance, examination, fees, library, assignments, scholarship.
