@@ -32,3 +32,8 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 - `data.js` has the plain lookup (case/space-insensitive, with synonyms like `exams` → `examination`).
 - `tools.js` wraps it as `get_university_information` with a Zod schema and logs every execution.
 - Policies are not in the system prompt, so answers must come from the tool. No Tavily.
+
+## Live Test Screenshots & Agent Terminal Logs
+![University Helpdesk Agent Live Responses](screenshots/responses.png)
+
+![University Helpdesk Agent Terminal Tool Logs](screenshots/terminal-logs.png)

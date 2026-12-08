@@ -34,5 +34,6 @@ week-1/
   shared/http.js        Express helpers, validation, final-message extraction
   shared/model.js       reusable LangChain Gemini model
   shared/tools.test.js  offline tests for deterministic tool logic
-  01-… 06-…             one folder per assignment (index.js + README, data/tools where needed)
+  LIVE-TEST-LOG.md      verified live run summary (42/42 requests across all 6 apps)
+  01-… 06-…             one folder per assignment (index.js, README, data/tools, screenshots/)
 ```

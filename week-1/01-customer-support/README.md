@@ -33,3 +33,6 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 - Prompt has separate ROLE / POLICY / RULES / COMPLAINT sections; the complaint is treated as data.
 - Tone (`professional`, `friendly`, `apologetic`) changes wording only, never policy facts.
 - Only `result.text` is returned.
+
+## Live Test Screenshots
+![Customer Support Assistant Live Responses](screenshots/responses.png)

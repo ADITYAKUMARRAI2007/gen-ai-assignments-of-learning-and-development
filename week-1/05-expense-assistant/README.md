@@ -33,3 +33,8 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 - Required tools: `get_total_expenses`, `get_category_expenses`, `get_expense_breakdown`, `get_budget_status`.
 - Extra `check_affordability` tool so the model never does arithmetic.
 - **Bonus:** `add_expense` validates a positive amount and only writes when the request body has `confirmAdd: true`; data is in memory and resets on restart.
+
+## Live Test Screenshots & Agent Terminal Logs
+![Smart Expense Assistant Live Responses](screenshots/responses.png)
+
+![Smart Expense Assistant Agent Terminal Tool Logs](screenshots/terminal-logs.png)

@@ -33,3 +33,6 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 - Output format: Score, Verdict, Strengths, Missing concepts, Improved answer, Follow-up.
 - **Bonus:** optional `referenceAnswer` field is used as the standard of correctness.
 - Scores are AI assessments, not guaranteed grades.
+
+## Live Test Screenshots
+![Interview Feedback System Live Responses](screenshots/responses.png)
