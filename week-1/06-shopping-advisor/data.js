@@ -32,17 +32,23 @@ export function searchProduct(productName) {
 }
 
 export function filterProducts({ category, maxPrice, minRamGB }) {
+  if (maxPrice !== undefined && (typeof maxPrice !== "number" || !Number.isFinite(maxPrice) || maxPrice < 0))
+    return { error: "maxPrice must be a non-negative finite number.", count: 0, products: [] };
+  if (minRamGB !== undefined && (typeof minRamGB !== "number" || !Number.isFinite(minRamGB) || minRamGB <= 0))
+    return { error: "minRamGB must be a positive finite number.", count: 0, products: [] };
+
   const rawCategory = category === undefined ? undefined : norm(category);
   const c = rawCategory ? (CATEGORY_ALIASES[rawCategory] ?? rawCategory) : undefined;
+  if (c !== undefined && !AVAILABLE_CATEGORIES.includes(c))
+    return { error: `Unknown category "${c}".`, availableCategories: AVAILABLE_CATEGORIES, count: 0, products: [] };
+
   const items = products
     .filter((p) => c === undefined || p.category === c)
     .filter((p) => maxPrice === undefined || p.price <= maxPrice) // inclusive
     .filter((p) => minRamGB === undefined || (ramGB(p) !== null && ramGB(p) >= minRamGB))
     .sort((a, b) => a.price - b.price)
     .map(view);
-  const result = { category: c ?? "all", filters: { maxPrice: maxPrice ?? null, minRamGB: minRamGB ?? null }, count: items.length, products: items };
-  if (c !== undefined && !AVAILABLE_CATEGORIES.includes(c)) result.availableCategories = AVAILABLE_CATEGORIES;
-  return result;
+  return { category: c ?? "all", filters: { maxPrice: maxPrice ?? null, minRamGB: minRamGB ?? null }, count: items.length, products: items };
 }
 
 export function checkStock(productName) {
@@ -82,7 +88,8 @@ export function calculateTotal(requestedItems, budget) {
     }));
 
   const complete = found.length > 0 && missing.length === 0;
-  const total = found.reduce((s, p) => s + p.lineTotal, 0);
+  const total = complete ? found.reduce((s, p) => s + p.lineTotal, 0) : null;
+  const allAvailable = complete && found.every((p) => p.sufficientStock);
   return {
     items: found,
     notFound: missing,
@@ -91,6 +98,7 @@ export function calculateTotal(requestedItems, budget) {
     budget: budget ?? null,
     withinBudget: budget === undefined || !complete ? null : total <= budget,
     difference: budget === undefined || !complete ? null : budget - total,
-    allInStock: complete && found.every((p) => p.sufficientStock),
+    allAvailable,
+    allInStock: allAvailable,
   };
 }

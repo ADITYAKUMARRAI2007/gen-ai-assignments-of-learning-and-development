@@ -3,7 +3,7 @@ import { createApp, isNonEmptyString, badRequest, upstreamError, requireEnv, lis
 import { createChatModel } from "../shared/model.js";
 import { createExpenseTools } from "./tools.js";
 
-requireEnv("GEMINI_API_KEY");
+requireEnv(["GEMINI_API_KEY", "GOOGLE_API_KEY"]);
 
 const SYSTEM_PROMPT = `You are a personal expense assistant. All amounts are INR for one simulated month.
 - Get every number from the tools; never do arithmetic yourself. Use check_affordability for "can I spend X" questions.
