@@ -1,8 +1,15 @@
-import "dotenv/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
 import express from "express";
+
+dotenv.config({ path: new URL("../.env", import.meta.url) });
 
 /** True when value is a string with at least one non-space character. */
 export const isNonEmptyString = (v) => typeof v === "string" && v.trim().length > 0;
+
+/** True when the given module URL is the direct Node.js entry point. */
+export const isMainModule = (metaUrl) => Boolean(process.argv[1]) && fileURLToPath(metaUrl) === path.resolve(process.argv[1]);
 
 /** Express app with JSON parsing and a clean 400 for malformed JSON bodies. */
 export function createApp() {
@@ -48,15 +55,28 @@ export function finalAgentText(result) {
   return "";
 }
 
-/** Log tool calls the agent actually executed (for terminal evidence). */
+/** Log tool calls and tool execution outputs (for terminal evidence). */
 export function logToolTrace(label, result) {
   for (const m of result?.messages ?? []) {
     for (const call of m.tool_calls ?? []) console.log(`[${label}] model requested tool ${call.name}(${JSON.stringify(call.args)})`);
+    const type = m?._getType?.() ?? m?.getType?.() ?? m?.type;
+    if (type === "tool" || m?.constructor?.name === "ToolMessage") {
+      const preview = messageText(m).slice(0, 160).replace(/\s+/g, " ");
+      console.log(`[${label}] tool executed ${m.name ?? "tool"} -> ${preview}${messageText(m).length > 160 ? "..." : ""}`);
+    }
   }
 }
 
-export function requireEnv(...names) {
-  const missing = names.filter((n) => !process.env[n]);
+/** Require each env var name, or at least one from an alias group (e.g. ["GEMINI_API_KEY", "GOOGLE_API_KEY"]). */
+export function requireEnv(...specs) {
+  const missing = [];
+  for (const spec of specs) {
+    if (Array.isArray(spec)) {
+      if (!spec.some((n) => process.env[n])) missing.push(spec.join(" or "));
+    } else if (!process.env[spec]) {
+      missing.push(spec);
+    }
+  }
   if (missing.length) {
     console.error(`Missing environment variables: ${missing.join(", ")}. Copy .env.example to .env.`);
     process.exit(1);
