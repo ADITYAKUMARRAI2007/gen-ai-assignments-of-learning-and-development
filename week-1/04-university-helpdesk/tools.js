@@ -12,7 +12,7 @@ export const getUniversityInformationTool = tool(
     name: "get_university_information",
     description: `Look up the official university policy for ONE topic. Known topics: ${universityInformation.map((i) => i.topic).join(", ")}. Call once per topic; call several times for questions about several topics.`,
     schema: z.object({
-      topic: z.string().min(1).describe("A single policy topic, e.g. 'attendance', 'fees', 'library', 'examination', 'assignments', 'scholarship'"),
+      topic: z.string().trim().min(1).describe("A single policy topic, e.g. 'attendance', 'fees', 'library', 'examination', 'assignments', 'scholarship'"),
     }),
   }
 );

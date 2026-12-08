@@ -1,9 +1,5 @@
-import { createApp, isNonEmptyString, badRequest, upstreamError, requireEnv, listen, messageText } from "../shared/http.js";
+import { createApp, isNonEmptyString, badRequest, upstreamError, requireEnv, listen, messageText, isMainModule } from "../shared/http.js";
 import { createChatModel } from "../shared/model.js";
-
-requireEnv("GEMINI_API_KEY");
-// Reusable LangChain chat model; low temperature for steadier grading.
-const llm = createChatModel(0.1);
 
 const RUBRIC = `Scoring rubric (0-10):
 - 9-10 Correct: accurate, complete for the stated difficulty, uses correct terminology.
@@ -34,23 +30,32 @@ ${referenceAnswer ? `Reference answer (from interviewer):\n"""${referenceAnswer.
   return [["system", system], ["human", human]];
 }
 
-const app = createApp();
+export function createInterviewApp(llm) {
+  const app = createApp();
 
-app.post("/interview/evaluate", async (req, res) => {
-  const { topic, difficulty, question, candidateAnswer, referenceAnswer } = req.body ?? {};
-  for (const [name, value] of Object.entries({ topic, difficulty, question, candidateAnswer }))
-    if (!isNonEmptyString(value)) return badRequest(res, `${name} must be a non-empty string.`);
-  if (referenceAnswer !== undefined && !isNonEmptyString(referenceAnswer))
-    return badRequest(res, "referenceAnswer, when provided, must be a non-empty string.");
+  app.post("/interview/evaluate", async (req, res) => {
+    const { topic, difficulty, question, candidateAnswer, referenceAnswer } = req.body ?? {};
+    for (const [name, value] of Object.entries({ topic, difficulty, question, candidateAnswer }))
+      if (!isNonEmptyString(value)) return badRequest(res, `${name} must be a non-empty string.`);
+    if (referenceAnswer !== undefined && !isNonEmptyString(referenceAnswer))
+      return badRequest(res, "referenceAnswer, when provided, must be a non-empty string.");
 
-  try {
-    const aiMessage = await llm.invoke(buildMessages({ topic, difficulty, question, candidateAnswer, referenceAnswer }));
-    const text = messageText(aiMessage);
-    if (!text) return upstreamError(res, new Error("Empty model response"));
-    return res.status(200).json({ response: text });
-  } catch (err) {
-    return upstreamError(res, err);
-  }
-});
+    try {
+      const aiMessage = await llm.invoke(buildMessages({ topic, difficulty, question, candidateAnswer, referenceAnswer }));
+      const text = messageText(aiMessage);
+      if (!text) return upstreamError(res, new Error("Empty model response"));
+      return res.status(200).json({ response: text });
+    } catch (err) {
+      return upstreamError(res, err);
+    }
+  });
 
-listen(app, "Interview Feedback System");
+  return app;
+}
+
+if (isMainModule(import.meta.url)) {
+  requireEnv(["GEMINI_API_KEY", "GOOGLE_API_KEY"]);
+  // Reusable LangChain chat model; low temperature for steadier grading.
+  const llm = createChatModel(0.1);
+  listen(createInterviewApp(llm), "Interview Feedback System");
+}
