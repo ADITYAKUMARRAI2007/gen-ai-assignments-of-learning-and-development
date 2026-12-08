@@ -32,4 +32,4 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 ## Implementation notes
 - Required tools: `get_total_expenses`, `get_category_expenses`, `get_expense_breakdown`, `get_budget_status`.
 - Extra `check_affordability` tool so the model never does arithmetic.
-- **Bonus:** `add_expense` validates a positive finite amount and enforces explicit application-level authorization (`"confirmAddExpense": true` in the request body) before writing; data is in memory and resets on restart.
+- **Bonus:** `add_expense` validates a positive amount and only writes when the request body has `confirmAdd: true`; data is in memory and resets on restart.

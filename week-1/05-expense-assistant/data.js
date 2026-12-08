@@ -29,11 +29,7 @@ export function getExpenseBreakdown() {
   for (const e of expenses) totals[e.category] = (totals[e.category] ?? 0) + e.amount;
   const total = getTotalExpenses();
   return Object.entries(totals)
-    .map(([category, amount]) => ({
-      category,
-      amount,
-      shareOfSpendingPercent: total > 0 ? Math.round((amount / total) * 1000) / 10 : 0,
-    }))
+    .map(([category, amount]) => ({ category, amount, shareOfSpendingPercent: Math.round((amount / total) * 1000) / 10 }))
     .sort((a, b) => b.amount - a.amount);
 }
 
@@ -44,20 +40,17 @@ export function getBudgetStatus() {
 
 /** Deterministic affordability check so the model never does arithmetic. */
 export function checkAffordability(amount) {
-  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0)
-    throw new Error("amount must be a positive finite number.");
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return { error: "amount must be a positive, finite number." };
   const { remaining } = getBudgetStatus();
   const after = remaining - amount;
   return { requestedAmount: amount, remainingBefore: remaining, remainingAfter: after, withinBudget: after >= 0, exceedsBy: after < 0 ? -after : 0 };
 }
 
 export function addExpense(category, amount) {
-  const c = norm(category);
-  if (!c) throw new Error("category must be a non-empty string.");
-  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0)
-    throw new Error("amount must be a positive finite number.");
+  if (typeof category !== "string" || !category.trim()) throw new Error("category must be a non-empty string.");
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) throw new Error("amount must be a positive, finite number.");
   const id = Math.max(0, ...expenses.map((e) => e.id)) + 1;
-  const entry = { id, category: c, amount };
+  const entry = { id, category: norm(category), amount };
   expenses.push(entry);
   return entry;
 }
