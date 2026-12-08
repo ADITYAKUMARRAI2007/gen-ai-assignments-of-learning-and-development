@@ -33,3 +33,8 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 - Tools: `search_product`, `filter_products` (category, inclusive maxPrice, minRamGB), `check_stock`, Tavily.
 - Filtering happens in JavaScript; out-of-stock items are never offered as buyable.
 - **Bonus:** `calculate_total` sums selected products and quantities, validates stock sufficiency, and checks the budget.
+
+## Live Test Screenshots & Agent Terminal Logs
+![Shopping Advisor Agent Live Responses](screenshots/responses.png)
+
+![Shopping Advisor Agent Terminal Tool Logs](screenshots/terminal-logs.png)

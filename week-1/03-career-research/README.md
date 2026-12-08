@@ -32,3 +32,8 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 - The agent must search before making market claims; tool calls are logged to the terminal.
 - Sources listed are only URLs that came back from Tavily.
 - **Bonus:** optional integer `weeksAvailable` (1–52) changes the roadmap length (default 4).
+
+## Live Test Screenshots & Agent Terminal Logs
+![Career Research Assistant Live Responses](screenshots/responses.png)
+
+![Career Research Assistant Agent Terminal Tool Logs](screenshots/terminal-logs.png)

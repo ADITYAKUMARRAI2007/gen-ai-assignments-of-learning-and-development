@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { createApp, isNonEmptyString, badRequest, upstreamError, requireEnv, listen, isMainModule } from "../shared/http.js";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 export const COMPANY_POLICIES = [
   "Returns are accepted within seven days of delivery.",
