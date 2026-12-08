@@ -32,4 +32,4 @@ Success: HTTP 200 `{"response": "..."}` · Invalid input: HTTP 400 `{"error": ".
 ## Implementation notes
 - Tools: `search_product`, `filter_products` (category, inclusive maxPrice, minRamGB), `check_stock`, Tavily.
 - Filtering happens in JavaScript; out-of-stock items are never offered as buyable.
-- **Bonus:** `calculate_total` sums selected products and checks the budget.
+- **Bonus:** `calculate_total` sums selected products and quantities, validates stock sufficiency, and checks the budget.

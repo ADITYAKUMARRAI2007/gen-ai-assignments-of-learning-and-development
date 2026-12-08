@@ -3,12 +3,12 @@ import { createApp, isNonEmptyString, badRequest, upstreamError, requireEnv, lis
 import { createChatModel } from "../shared/model.js";
 import { createShoppingTools } from "./tools.js";
 
-requireEnv("GEMINI_API_KEY", "TAVILY_API_KEY");
+requireEnv(["GEMINI_API_KEY", "GOOGLE_API_KEY"], "TAVILY_API_KEY");
 
 const SYSTEM_PROMPT = `You are a shopping advisor for our electronics store (prices in INR).
 Store facts:
 - Use search_product, filter_products, check_stock and calculate_total for anything about OUR store: prices, specs, availability, totals. Never guess store data.
-- Apply budgets and RAM limits through filter_products (max price is inclusive). Use calculate_total for combined prices.
+- Apply budgets and RAM limits through filter_products (max price is inclusive). Use calculate_total with product names and quantities for combined prices.
 - Never recommend an out-of-stock product as available to buy now; mention it is out of stock.
 External research:
 - Use tavily_search ONLY for current online/market prices, external specs or when the user asks to compare with other sellers. Do not use it for routine store lookups.
